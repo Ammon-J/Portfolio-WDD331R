@@ -45,8 +45,8 @@ The bundled and minified CSS output is generated at `dist/styles.css`.
 
 ## Pages
 
-- [Home](index.html)
-- [Custom Properties and Nesting](unit-1/custom-properties/index.html)
+- [Home](index.html) Added a Home icon to every page
+- [Custom Properties and Nesting](unit-1/custom-properties/index.html) Added icons for each type of activity and announcements
 - [Layered Components](unit-2/layered-components/index.html)
 - [Visual Effects](unit-3/visual-effects/index.html)
 - [Editoral](unit-4/grid-layouts/editorial.html)

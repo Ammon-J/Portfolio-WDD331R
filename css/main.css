@@ -10,6 +10,7 @@
 @import url("utilities/utilities.css") layer(utilities);
 @import url("components/footer.css") layer(components);
 @import url('components/theme-toggle.css') layer(components);
+@import url('components/icons.css') layer(components);
 
 *,
 *::before,
