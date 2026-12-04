@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVG Animation Demo</title>
+    <script src="../../../css/js/theme-preference.js"></script>
+    <link rel="stylesheet" href="../../../css/main.css"> <!-- Site-wide styles -->
+    <link rel="stylesheet" href="svg-animation.css">
+</head>
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
+        <symbol id="icon-home" viewBox="0 0 24 24">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+        </symbol>
+    </svg>
+
+    <nav class="site-nav">
+    <details class="theme-menu">
+    <summary class="theme-control">
+        <span class="visually-hidden">Color scheme</span>
+    </summary>
+    <div class="theme-extra" role="group" aria-label="Choose color scheme">
+        <label class="theme-control theme-pick" data-theme-pick="light">
+            <input name="theme-preference" type="radio" value="light">
+            <span aria-hidden="true">&#9788;&#65039;</span>
+            <span class="visually-hidden">Light</span>
+        </label>
+        <label class="theme-control theme-pick" data-theme-pick="system">
+            <input name="theme-preference" type="radio" value="system" checked>
+            <span aria-hidden="true">&#9881;&#65039;</span>
+            <span class="visually-hidden">System default</span>
+        </label>
+        <label class="theme-control theme-pick" data-theme-pick="dark">
+            <input name="theme-preference" type="radio" value="dark">
+            <span aria-hidden="true">&#127766;</span>
+            <span class="visually-hidden">Dark</span>
+        </label>
+        </div>
+    </details>
+        <ul>
+            <li>
+              <a href="index.html" aria-label="Home">
+                    <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <use href="#icon-home"></use>
+                    </svg>
+                </a>
+            </li>
+            <li><a href="assignments.html">Assignments</a></li>
+        </ul>
+    </nav>
+    <main class="svg-animation-demo">
+        <header class="demo-header">
+            <p class="demo-eyebrow">Unit 6 · Motion</p>
+            <h1>SVG Animation Demo</h1>
+            <p>See how SVG strokes draw on, how transforms use an element's own bounds, and how to respect motion preferences.</p>
+        </header>
+
+        <section class="demo-grid" aria-label="SVG animation examples">
+            <article class="demo-panel animation-card">
+                <h2>One-shot draw-on</h2>
+                <p>The checkmark measures its own path length, then animates the dash offset to reveal the stroke.</p>
+                <div class="illustration">
+                    <svg class="check-illustration" viewBox="0 0 120 120" role="img" aria-labelledby="check-title">
+                        <title id="check-title">A checkmark drawing itself inside a circle</title>
+                        <circle class="check-ring" cx="60" cy="60" r="48"></circle>
+                        <path class="check-path" d="M31 61 50 80 91 39"></path>
+                    </svg>
+                </div>
+                <p class="animation-note">One-shot: <code>forwards</code> holds the completed checkmark.</p>
+            </article>
+
+            <article class="demo-panel animation-card">
+                <h2>Looping rotation</h2>
+                <p>The dashed ring spins around its own center. Turn off fill-box to see it orbit around the SVG viewport instead.</p>
+                <div class="illustration">
+                    <svg class="spinner-illustration" viewBox="0 0 160 100" role="img" aria-labelledby="spinner-title">
+                        <title id="spinner-title">A looping spinner beside a pulsing dot</title>
+                        <circle class="pulse-dot" cx="30" cy="50" r="7"></circle>
+                        <circle class="spinner-track" cx="118" cy="50" r="24"></circle>
+                        <circle class="spinner-path" cx="118" cy="50" r="24"></circle>
+                    </svg>
+                </div>
+                <p class="animation-note">Loop: the spinner repeats forever; the dot pulses with <code>alternate</code>.</p>
+                <p class="transform-note" id="transform-explanation">With fill-box, rotation stays centered on the spinner.</p>
+            </article>
+        </section>
+
+        <section class="demo-panel controls-panel" aria-labelledby="controls-heading">
+            <h2 id="controls-heading">Animation controls</h2>
+            <div class="demo-controls">
+                <label class="demo-option">
+                    <input id="slow-motion" type="checkbox">
+                    <span>Slow motion</span>
+                </label>
+                <label class="demo-option">
+                    <input id="reduced-motion" type="checkbox">
+                    <span>Prefer reduced motion</span>
+                </label>
+                <label class="demo-option">
+                    <input id="transform-box" type="checkbox" checked>
+                    <span>Transform-box: fill-box</span>
+                </label>
+                <button class="replay-button" id="replay-animation" type="button">Replay checkmark</button>
+            </div>
+        </section>
+
+        <p class="demo-state" role="status" aria-live="polite">
+            <strong>State:</strong> <span id="animation-state">Starting animation…</span>
+        </p>
+    </main>
+
+    <script>
+    const demo = document.querySelector('.svg-animation-demo');
+    const checkPath = demo.querySelector('.check-path');
+    const spinnerPath = demo.querySelector('.spinner-path');
+    const slowMotionToggle = document.querySelector('#slow-motion');
+    const reducedMotionToggle = document.querySelector('#reduced-motion');
+    const transformBoxToggle = document.querySelector('#transform-box');
+    const replayButton = document.querySelector('#replay-animation');
+    const state = document.querySelector('#animation-state');
+    const transformExplanation = document.querySelector('#transform-explanation');
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pathLength = checkPath.getTotalLength();
+
+    checkPath.style.setProperty('--check-length', pathLength);
+
+    function playCheckmark() {
+        demo.classList.remove('is-drawing');
+        if (reducedMotionToggle.checked) {
+            checkPath.style.strokeDashoffset = '0';
+            state.textContent = 'Reduced motion — animations paused';
+            return;
+        }
+
+        checkPath.style.strokeDashoffset = pathLength;
+        void checkPath.getBoundingClientRect();
+        demo.classList.add('is-drawing');
+        state.textContent = 'Drawing checkmark';
+    }
+
+    function applyReducedMotion(isReduced) {
+        reducedMotionToggle.checked = isReduced;
+        demo.classList.toggle('is-reduced-motion', isReduced);
+        playCheckmark();
+    }
+
+    checkPath.addEventListener('animationend', () => {  
+        state.textContent = 'Complete — replay the checkmark any time';
+    });
+
+    slowMotionToggle.addEventListener('change', () => {
+        demo.classList.toggle('is-slow-motion', slowMotionToggle.checked);
+        if (!reducedMotionToggle.checked) {
+            playCheckmark();
+        }
+    });
+
+    reducedMotionToggle.addEventListener('change', () => {
+        applyReducedMotion(reducedMotionToggle.checked);
+    });
+
+    motionPreference.addEventListener('change', (event) => {
+        applyReducedMotion(event.matches);
+    });
+
+    transformBoxToggle.addEventListener('change', () => {
+        const useFillBox = transformBoxToggle.checked;
+        demo.classList.toggle('without-fill-box', !useFillBox);
+        transformExplanation.textContent = useFillBox
+            ? 'With fill-box, rotation stays centered on the spinner.'
+            : 'Without fill-box, the spinner orbits around the SVG viewport center.';
+
+        spinnerPath.style.animation = 'none';
+        void spinnerPath.getBoundingClientRect();
+        spinnerPath.style.animation = '';
+    });
+
+    replayButton.addEventListener('click', playCheckmark);
+
+    applyReducedMotion(motionPreference.matches);
+</script>
+</body>
+</html>

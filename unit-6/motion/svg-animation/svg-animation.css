@@ -1,0 +1,232 @@
+.svg-animation-demo {
+    --draw-duration: 1.2s;
+    --spin-duration: 1s;
+    max-width: 70rem;
+    margin: 1rem auto;
+}
+
+.demo-header {
+    max-width: 48rem;
+    margin-bottom: 0.5rem;
+}
+
+.demo-eyebrow {
+    color: var(--color-primary);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.demo-header h1 {
+    margin-bottom: 0.5rem;
+}
+
+.demo-panel {
+    padding: 1.25rem;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: 0.75rem;
+    background: Canvas;
+    color: CanvasText;
+}
+
+.demo-panel h2 {
+    font-size: 1.25rem;
+}
+
+.controls-panel {
+    margin-top: 1rem;
+}
+
+.demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+}
+
+.demo-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.demo-option input {
+    accent-color: var(--color-primary);
+}
+
+.replay-button {
+    padding: 0.55rem 0.9rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: var(--color-primary);
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+.replay-button:hover {
+    background: var(--color-primary-hover);
+}
+
+.replay-button:focus-visible,
+.demo-option input:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.animation-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.illustration {
+    display: grid;
+    width: 100%;
+    min-height: 9rem;
+    margin: 0.5rem 0;
+    place-items: center;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.check-illustration {
+    width: 8rem;
+    height: 8rem;
+}
+
+.check-ring {
+    fill: none;
+    stroke: color-mix(in srgb, var(--button-primary) 25%, transparent);
+    stroke-width: 4;
+}
+
+.check-path {
+    fill: none;
+    stroke: var(--button-primary);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: var(--check-length, 1);
+    stroke-dashoffset: var(--check-length, 1);
+}
+
+.is-drawing .check-path {
+    animation: draw var(--draw-duration) ease-out forwards;
+}
+
+.spinner-illustration {
+    width: min(100%, 16rem);
+    height: 9rem;
+    overflow: visible;
+}
+
+.spinner-track {
+    fill: none;
+    stroke: color-mix(in srgb, var(--button-secondary) 18%, transparent);
+    stroke-width: 7;
+}
+
+.spinner-path {
+    fill: none;
+    stroke: var(--button-secondary);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-dasharray: 48 110;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spin 5s linear infinite;
+}
+
+.without-fill-box .spinner-path {
+    transform-box: view-box;
+}
+
+.pulse-dot {
+    fill: var(--button-primary);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+.animation-note,
+.transform-note {
+    font-size: 0.9rem;
+}
+
+.transform-note {
+    margin-top: 0.5rem;
+    font-weight: 600;
+}
+
+.demo-state {
+    margin-top: 1rem;
+}
+
+.is-slow-motion {
+    --draw-duration: 3.6s;
+    --spin-duration: 3s;
+}
+
+.is-reduced-motion *,
+.is-reduced-motion *::before,
+.is-reduced-motion *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+.is-reduced-motion .check-path {
+    stroke-dashoffset: 0;
+}
+
+@keyframes draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes pulse {
+    to {
+        opacity: 0.35;
+        transform: scale(0.65);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .svg-animation-demo *,
+    .svg-animation-demo *::before,
+    .svg-animation-demo *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .svg-animation-demo .check-path {
+        stroke-dashoffset: 0;
+    }
+}
+
+@media (max-width: 36rem) {
+    .demo-panel {
+        padding: 1rem;
+    }
+
+    .demo-controls {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
